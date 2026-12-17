@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MISSÃO 130 – A CORRIDA CONTRA OS IMPOSTOS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Orbitron:wght@700;800;900&family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background: #060b19;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+    .font-game { font-family: 'Fredoka', sans-serif; }
+    .font-lcd { font-family: 'Orbitron', monospace; }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #1e293b;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 18px rgba(16, 185, 129, 0.45); }
+      50% { box-shadow: 0 0 32px rgba(52, 211, 153, 0.85); }
+    }
+    .btn-start-glow { animation: pulseGlow 2s infinite; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-950">
+
+  <!-- =========================================================
+       TELA INICIAL COM REGRAS VISÍVEIS ANTES DE COMEÇAR
+       ========================================================= -->
+  <div id="screen-start" class="min-h-screen w-full flex items-center justify-center p-3 sm:p-6 bg-[radial-gradient(circle_at_top,#1e293b,#040711)]">
+    <div class="max-w-5xl w-full rounded-3xl bg-slate-900/95 border-2 border-amber-400/80 p-4 sm:p-7 shadow-[0_25px_70px_rgba(0,0,0,0.85)]">
+
+      <!-- Cabeçalho da Tela Inicial -->
+      <div class="text-center mb-5">
+        <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-amber-400/15 border border-amber-400/50 text-amber-300 text-xs font-extrabold tracking-widest uppercase mb-2">
+          <span>🛒 SUPERMERCADO TRIBUTÁRIO</span>
+          <span>•</span>
+          <span>🧮 CALCULADORA DE IMPOSTOS</span>
+          <span>•</span>
+          <span>DESAFIO R$ 130,00</span>
+        </div>
+        <h1 class="font-game text-3xl sm:text-5xl text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-amber-400 to-orange-400 drop-shadow">
+          MISSÃO 130 – A CORRIDA CONTRA OS IMPOSTOS
+        </h1>
+      </div>
+
+      <!-- Retratos Lado a Lado dos Dois Jogadores -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+        <!-- Card Jogador 1 – Mulher RJ -->
+        <div class="rounded-2xl bg-gradient-to-br from-red-950/90 to-slate-900 border-2 border-red-500 p-4 flex items-center gap-4 shadow-lg">
+          <div class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden border-2 border-red-400 bg-slate-800 shrink-0 shadow-md">
+            <img id="img-p1-preview" src="images (1)élane.jpg" alt="Jogador 1 – Mulher RJ" class="w-full h-full object-cover object-top" />
+            <label title="Carregar outra foto para Jogador 1" class="absolute bottom-1 right-1 bg-slate-950/85 hover:bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded cursor-pointer border border-red-400/60">
+              📷 Foto
+              <input type="file" accept="image/*" class="hidden" onchange="handleCustomPhotoUpload(1, event)" />
+            </label>
+          </div>
+          <div class="text-left">
+            <span class="inline-block text-[11px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-600 text-white mb-1">
+              JOGADOR 1 – MULHER RJ
+            </span>
+            <h3 class="font-game text-lg sm:text-xl text-white leading-tight">Categoria FEDERAL</h3>
+            <p class="text-xs sm:text-sm text-emerald-300 font-extrabold mt-0.5">✅ Tarifa de 0% (Sem Imposto)</p>
+            <p class="text-[11px] text-slate-300 mt-1">Não pode colocar produtos estaduais no carrinho.</p>
+          </div>
+        </div>
+
+        <!-- Card Jogador 2 – Homem RJ -->
+        <div class="rounded-2xl bg-gradient-to-br from-amber-950/90 to-slate-900 border-2 border-amber-400 p-4 flex items-center gap-4 shadow-lg">
+          <div class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden border-2 border-amber-300 bg-white shrink-0 shadow-md">
+            <img id="img-p2-preview" src="homembranco.jpg" alt="Jogador 2 – Homem RJ" class="w-full h-full object-cover object-top" />
+            <label title="Carregar outra foto para Jogador 2" class="absolute bottom-1 right-1 bg-slate-950/85 hover:bg-amber-500 hover:text-slate-950 text-white text-[10px] font-bold px-1.5 py-0.5 rounded cursor-pointer border border-amber-300/60">
+              📷 Foto
+              <input type="file" accept="image/*" class="hidden" onchange="handleCustomPhotoUpload(2, event)" />
+            </label>
+          </div>
+          <div class="text-left">
+            <span class="inline-block text-[11px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 mb-1">
+              JOGADOR 2 – HOMEM RJ
+            </span>
+            <h3 class="font-game text-lg sm:text-xl text-white leading-tight">Categoria ESTADUAL</h3>
+            <p class="text-xs sm:text-sm text-amber-300 font-extrabold mt-0.5">📊 Imposto de 22% incluso</p>
+            <p class="text-[11px] text-slate-300 mt-1">Não pode colocar produtos federais no carrinho.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- BLOCO PERMANENTEMENTE VISÍVEL: COMO JOGAR – LEIA AS REGRAS ANTES DE COMEÇAR! -->
+      <div class="rounded-2xl bg-slate-950/95 border-2 border-cyan-400/80 p-4 sm:p-5 mb-5 text-left shadow-inner">
+        <div class="flex items-center justify-between flex-wrap gap-2 pb-3 mb-3 border-b border-slate-800">
+          <h2 class="font-game text-lg sm:text-2xl text-cyan-300 tracking-wide">
+            📋 COMO JOGAR – LEIA AS REGRAS ANTES DE COMEÇAR!
+          </h2>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-cyan-950 border border-cyan-500 text-cyan-200">
+            🧮 Carrinho-Calculadora • Meta Exata: R$ 130,00
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs sm:text-sm">
+          <!-- Objetivo do Jogo -->
+          <div class="rounded-xl bg-slate-900/90 border border-slate-700 p-3.5">
+            <h3 class="font-game text-base text-yellow-300 mb-1.5">🎯 OBJETIVO DO JOGO</h3>
+            <ul class="space-y-1 text-slate-200 list-disc list-inside">
+              <li>Cada jogador deverá realizar suas compras no supermercado.</li>
+              <li>O carrinho deverá atingir <strong>exatamente R$ 130,00</strong>.</li>
+              <li>Cada jogador precisa respeitar a categoria tributária dos produtos.</li>
+              <li>O jogador deve ficar atento aos preços, aos impostos e ao tempo disponível.</li>
+            </ul>
+          </div>
+
+          <!-- Atenção às Regras -->
+          <div class="rounded-xl bg-slate-900/90 border border-rose-500/60 p-3.5">
+            <h3 class="font-game text-base text-rose-400 mb-1.5">⚠️ ATENÇÃO ÀS REGRAS!</h3>
+            <ul class="space-y-1 text-slate-200 list-disc list-inside">
+              <li>Os produtos federais e estaduais ficam misturados nas prateleiras do supermercado.</li>
+              <li>O jogador precisa identificar corretamente a categoria de cada produto.</li>
+              <li>Se comprar um produto da categoria errada, o carrinho deverá ser esvaziado automaticamente, permitindo que o jogador recomece as compras.</li>
+              <li>Não utilizar explosões para penalizar os jogadores.</li>
+              <li>O objetivo é completar a compra com o valor exato de <strong>R$ 130,00</strong>.</li>
+            </ul>
+          </div>
+
+          <!-- Jogador 1 – Mulher RJ -->
+          <div class="rounded-xl bg-red-950/40 border border-red-500/60 p-3.5">
+            <h3 class="font-game text-base text-red-300 mb-1">🛒 JOGADOR 1 – MULHER RJ</h3>
+            <ul class="space-y-1 text-slate-200 list-disc list-inside">
+              <li>Deve comprar somente produtos da categoria <strong>FEDERAL</strong>.</li>
+              <li>Os produtos federais possuem <strong>tarifa de 0%</strong>.</li>
+              <li>Não pode colocar produtos estaduais no carrinho.</li>
+            </ul>
+          </div>
+
+          <!-- Jogador 2 – Homem RJ -->
+          <div class="rounded-xl bg-amber-950/40 border border-amber-400/60 p-3.5">
+            <h3 class="font-game text-base text-amber-300 mb-1">🧮 JOGADOR 2 – HOMEM RJ</h3>
+            <ul class="space-y-1 text-slate-200 list-disc list-inside">
+              <li>Deve comprar somente produtos da categoria <strong>ESTADUAL</strong>.</li>
+              <li>Os produtos estaduais possuem <strong>imposto de 22%</strong>.</li>
+              <li>Não pode colocar produtos federais no carrinho.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Configurações de Modo e Tempo -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-700 p-3">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">Modo de Partida</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-mode-1p" onclick="setGameMode('1P')" class="py-2 px-3 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 text-white border-2 border-emerald-300 shadow cursor-pointer">
+              👤 1 Jogador vs CPU
+            </button>
+            <button id="btn-mode-2p" onclick="setGameMode('2P')" class="py-2 px-3 rounded-xl font-bold text-xs sm:text-sm bg-slate-800 text-slate-300 border-2 border-slate-600 hover:border-slate-400 cursor-pointer">
+              👥 2 Jogadores Local
+            </button>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-700 p-3">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">Tempo da Corrida</div>
+          <div class="grid grid-cols-3 gap-2">
+            <button id="btn-time-90" onclick="setDuration(90)" class="py-2 px-2 rounded-xl font-bold text-xs bg-slate-800 text-slate-300 border border-slate-600 cursor-pointer">
+              ⏱️ 1m 30s
+            </button>
+            <button id="btn-time-120" onclick="setDuration(120)" class="py-2 px-2 rounded-xl font-bold text-xs bg-amber-400 text-slate-950 border-2 border-white font-extrabold cursor-pointer">
+              ⏱️ 2m 00s
+            </button>
+            <button id="btn-time-180" onclick="setDuration(180)" class="py-2 px-2 rounded-xl font-bold text-xs bg-slate-800 text-slate-300 border border-slate-600 cursor-pointer">
+              ⏱️ 3m 00s
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botão Destacado para Começar a Partida -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button onclick="startGame()" class="btn-start-glow w-full sm:flex-1 py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 via-green-500 to-teal-500 hover:brightness-110 text-slate-950 font-game text-xl sm:text-2xl tracking-wide border-2 border-emerald-200 cursor-pointer transition transform active:scale-95">
+          INICIAR MISSÃO 130
+        </button>
+        <button onclick="openRankingModal()" class="w-full sm:w-auto py-4 px-5 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:brightness-110 text-slate-950 font-game text-base sm:text-lg shadow-lg border-2 border-yellow-200 cursor-pointer transition">
+          🏆 VER RANKING ETERNO
+        </button>
+        <button onclick="openCatalogModal()" class="w-full sm:w-auto py-4 px-5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold text-sm border border-cyan-500/50 cursor-pointer transition">
+          🏷️ Tabela de Preços
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TELA DE JOGO ATIVO (HUD + ARENA SPLIT-SCREEN + CONTROLES)
+       ========================================================= -->
+  <div id="screen-game" class="hidden fixed inset-0 flex flex-col bg-slate-950 z-20">
+    <!-- Barra Superior de Placar e Cronômetro -->
+    <header class="bg-slate-900 border-b-2 border-slate-700 px-3 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <!-- HUD Jogador 1 -->
+      <div class="flex items-center gap-2 bg-red-950/70 border border-red-500/70 rounded-xl px-2.5 py-1.5">
+        <img id="hud-img-p1" src="images (1)élane.jpg" alt="Jogador 1" class="w-9 h-9 rounded-lg border border-red-400 object-cover object-top shrink-0" />
+        <div>
+          <div class="text-[10px] font-black text-red-300 uppercase">JOGADOR 1 – MULHER RJ (FEDERAL 0%)</div>
+          <div class="flex items-center gap-2">
+            <span id="hud-p1-total" class="font-lcd text-sm sm:text-base font-black text-emerald-300">R$ 0,00</span>
+            <span id="hud-p1-count" class="text-[11px] font-bold text-slate-300">(0 itens)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cronômetro Central & Ações -->
+      <div class="flex items-center gap-2">
+        <div class="px-3.5 py-1 rounded-xl bg-slate-950 border-2 border-amber-400 text-center">
+          <div class="text-[9px] font-bold text-amber-300 uppercase">TEMPO</div>
+          <div id="hud-timer" class="font-lcd text-base sm:text-xl font-black text-white">02:00</div>
+        </div>
+        <button onclick="openCatalogModal()" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs font-bold border border-cyan-500/40 cursor-pointer" title="Consultar Tabela">
+          🏷️ Preços
+        </button>
+        <button onclick="returnToMenu()" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-600 cursor-pointer" title="Voltar ao Menu">
+          🏠 Menu
+        </button>
+      </div>
+
+      <!-- HUD Jogador 2 -->
+      <div class="flex items-center gap-2 bg-amber-950/70 border border-amber-400/70 rounded-xl px-2.5 py-1.5">
+        <img id="hud-img-p2" src="homembranco.jpg" alt="Jogador 2" class="w-9 h-9 rounded-lg border border-amber-300 object-cover object-top bg-white shrink-0" />
+        <div>
+          <div id="hud-p2-label" class="text-[10px] font-black text-amber-300 uppercase">JOGADOR 2 – HOMEM RJ (ESTADUAL 22%)</div>
+          <div class="flex items-center gap-2">
+            <span id="hud-p2-total" class="font-lcd text-sm sm:text-base font-black text-yellow-300">R$ 0,00</span>
+            <span id="hud-p2-count" class="text-[11px] font-bold text-slate-300">(0 itens)</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Canvas Principal do Supermercado -->
+    <div id="canvas-container" class="relative flex-1 w-full overflow-hidden">
+      <canvas id="game-canvas"></canvas>
+    </div>
+
+    <!-- Barra Inferior de Ações e Controles Touch/Teclado -->
+    <footer class="bg-slate-900 border-t-2 border-slate-700 px-3 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <!-- Controles J1 -->
+      <div class="flex items-center gap-1.5">
+        <span class="hidden lg:inline text-[11px] font-bold text-red-300 mr-1">J1 (WASD + Q / E, Concluir C):</span>
+        <button onclick="buyNearbyProduct(1)" class="px-3 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-game text-xs sm:text-sm shadow cursor-pointer active:scale-95">
+          🛒 Pegar Item (J1)
+        </button>
+        <button onclick="finishPlayerShopping(1)" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-game text-xs sm:text-sm shadow cursor-pointer active:scale-95">
+          ✅ Concluir R$ 130 (J1)
+        </button>
+      </div>
+
+      <!-- Direcional Touch Móvel -->
+      <div class="flex items-center gap-1 sm:hidden">
+        <button ontouchstart="setTouchDir('left', true)" ontouchend="setTouchDir('left', false)" onmousedown="setTouchDir('left', true)" onmouseup="setTouchDir('left', false)" class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-600 text-white font-bold">◀</button>
+        <button ontouchstart="setTouchDir('up', true)" ontouchend="setTouchDir('up', false)" onmousedown="setTouchDir('up', true)" onmouseup="setTouchDir('up', false)" class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-600 text-white font-bold">▲</button>
+        <button ontouchstart="setTouchDir('down', true)" ontouchend="setTouchDir('down', false)" onmousedown="setTouchDir('down', true)" onmouseup="setTouchDir('down', false)" class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-600 text-white font-bold">▼</button>
+        <button ontouchstart="setTouchDir('right', true)" ontouchend="setTouchDir('right', false)" onmousedown="setTouchDir('right', true)" onmouseup="setTouchDir('right', false)" class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-600 text-white font-bold">▶</button>
+      </div>
+
+      <!-- Controles J2 -->
+      <div id="controls-p2-bar" class="flex items-center gap-1.5">
+        <span class="hidden lg:inline text-[11px] font-bold text-amber-300 mr-1">J2 (Setas + M / Enter, Concluir Shift):</span>
+        <button onclick="buyNearbyProduct(2)" class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-game text-xs sm:text-sm shadow cursor-pointer active:scale-95">
+          🛒 Pegar Item (J2)
+        </button>
+        <button onclick="finishPlayerShopping(2)" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-game text-xs sm:text-sm shadow cursor-pointer active:scale-95">
+          ✅ Concluir R$ 130 (J2)
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       MODAL FINAL DE RESULTADO & IDENTIFICAÇÃO DO CAMPEÃO
+       ========================================================= -->
+  <div id="modal-gameover" class="hidden fixed inset-0 z-40 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="max-w-2xl w-full rounded-3xl bg-slate-900 border-2 border-amber-400 p-5 sm:p-7 shadow-2xl text-center my-auto">
+      <div id="result-badge" class="inline-block px-4 py-1 rounded-full bg-amber-400/20 border border-amber-400 text-amber-300 text-xs font-black uppercase tracking-wider mb-2">
+        FIM DA CORRIDA
+      </div>
+      <h2 id="result-title" class="font-game text-2xl sm:text-4xl text-white mb-2">RESULTADO DA MISSÃO 130</h2>
+      <p id="result-subtitle" class="text-sm text-slate-300 mb-4"></p>
+
+      <!-- Placar Comparativo -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5 text-left">
+        <div id="result-card-p1" class="rounded-2xl bg-red-950/60 border-2 border-red-500 p-3.5">
+          <div class="text-xs font-black text-red-300 uppercase">JOGADOR 1 – MULHER RJ</div>
+          <div id="res-p1-total" class="font-lcd text-xl font-black text-white mt-1">R$ 0,00</div>
+          <div id="res-p1-detail" class="text-xs text-slate-300 mt-1">0 itens • 0 pts</div>
+        </div>
+        <div id="result-card-p2" class="rounded-2xl bg-amber-950/60 border-2 border-amber-400 p-3.5">
+          <div class="text-xs font-black text-amber-300 uppercase">JOGADOR 2 – HOMEM RJ</div>
+          <div id="res-p2-total" class="font-lcd text-xl font-black text-white mt-1">R$ 0,00</div>
+          <div id="res-p2-detail" class="text-xs text-slate-300 mt-1">0 itens • 0 pts</div>
+        </div>
+      </div>
+
+      <!-- IDENTIFIQUE-SE, CAMPEÃO! -->
+      <div id="identify-box" class="rounded-2xl bg-slate-950 border-2 border-cyan-400 p-4 mb-5 text-left">
+        <h3 class="font-game text-lg sm:text-xl text-cyan-300 mb-1">🏅 IDENTIFIQUE-SE, CAMPEÃO!</h3>
+        <p class="text-xs text-slate-300 mb-3">Digite seu nome ou apelido para registrar sua pontuação no Ranking Eterno:</p>
+        <div id="identify-inputs" class="space-y-2.5"></div>
+        <button id="btn-save-score" onclick="confirmAndSaveScores()" class="mt-3 w-full py-3 px-4 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 hover:brightness-110 text-slate-950 font-game text-base sm:text-lg shadow cursor-pointer">
+          💾 CONFIRMAR E SALVAR PONTUAÇÃO
+        </button>
+        <div id="save-feedback" class="hidden mt-2 text-xs font-bold text-emerald-400 text-center"></div>
+      </div>
+
+      <!-- Botões Finais -->
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button onclick="resetAndStart()" class="flex-1 min-w-[160px] py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-game text-base shadow cursor-pointer">
+          🔄 JOGAR NOVAMENTE
+        </button>
+        <button onclick="openRankingModal()" class="flex-1 min-w-[160px] py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-game text-base shadow cursor-pointer">
+          🏆 HALL DA FAMA
+        </button>
+        <button onclick="returnToMenu()" class="flex-1 min-w-[160px] py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-game text-base border border-slate-600 cursor-pointer">
+          🏠 VOLTAR AO MENU
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: HALL DA FAMA – RANKING ETERNO
+       ========================================================= -->
+  <div id="modal-ranking" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="max-w-3xl w-full rounded-3xl bg-slate-900 border-2 border-amber-400 p-5 sm:p-7 shadow-2xl my-auto">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="font-game text-2xl sm:text-3xl text-amber-300">🏆 HALL DA FAMA – MISSÃO 130</h2>
+          <p id="ranking-db-status" class="text-xs font-bold text-slate-400 mt-0.5">Sincronizando ranking...</p>
+        </div>
+        <button onclick="closeRankingModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs cursor-pointer">
+          ✖ Fechar
+        </button>
+      </div>
+
+      <!-- Abas Top 10 / Histórico Completo -->
+      <div class="flex items-center gap-2 mb-4">
+        <button id="tab-top10" onclick="switchRankingTab('top10')" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-game text-xs sm:text-sm cursor-pointer">
+          🥇 TOP 10 CAMPEÕES
+        </button>
+        <button id="tab-history" onclick="switchRankingTab('history')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-game text-xs sm:text-sm cursor-pointer">
+          📜 HISTÓRICO COMPLETO
+        </button>
+      </div>
+
+      <!-- Pódio Top 3 -->
+      <div id="podium-container" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-4"></div>
+
+      <!-- Tabela de Classificação -->
+      <div class="max-h-72 overflow-y-auto rounded-2xl border border-slate-700 bg-slate-950">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead class="bg-slate-800 text-amber-300 uppercase text-[11px]">
+            <tr>
+              <th class="py-2.5 px-3">Pos.</th>
+              <th class="py-2.5 px-3">Jogador</th>
+              <th class="py-2.5 px-3">Personagem</th>
+              <th class="py-2.5 px-3">Tempo</th>
+              <th class="py-2.5 px-3">Data/Hora</th>
+              <th class="py-2.5 px-3 text-right">Pontos</th>
+            </tr>
+          </thead>
+          <tbody id="ranking-table-body" class="divide-y divide-slate-800 text-slate-200"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: TABELA DE PRODUTOS E IMPOSTOS
+       ========================================================= -->
+  <div id="modal-catalog" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="max-w-4xl w-full rounded-3xl bg-slate-900 border-2 border-cyan-400 p-5 sm:p-6 shadow-2xl my-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-game text-xl sm:text-2xl text-cyan-300">🏷️ TABELA DE PRODUTOS DO SUPERMERCADO (36 ITENS ÚNICOS)</h2>
+        <button onclick="closeCatalogModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs cursor-pointer">
+          ✖ Fechar
+        </button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[65vh] overflow-y-auto">
+        <div class="rounded-2xl bg-red-950/40 border border-red-500 p-3">
+          <h3 class="font-game text-base text-red-300 mb-2">🛒 CATEGORIA FEDERAL – 0% (MULHER RJ)</h3>
+          <table class="w-full text-xs text-left">
+            <thead class="text-red-300 border-b border-red-800">
+              <tr><th class="py-1">Produto</th><th class="py-1 text-right">Preço Final</th></tr>
+            </thead>
+            <tbody id="catalog-federal-body" class="divide-y divide-red-900/50"></tbody>
+          </table>
+        </div>
+        <div class="rounded-2xl bg-amber-950/40 border border-amber-400 p-3">
+          <h3 class="font-game text-base text-amber-300 mb-2">🧮 CATEGORIA ESTADUAL – +22% (HOMEM RJ)</h3>
+          <table class="w-full text-xs text-left">
+            <thead class="text-amber-300 border-b border-amber-800">
+              <tr><th class="py-1">Produto</th><th class="py-1 text-right">Base</th><th class="py-1 text-right">+22% Imposto</th></tr>
+            </thead>
+            <tbody id="catalog-estadual-body" class="divide-y divide-amber-900/50"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SCRIPT PRINCIPAL DO JOGO
+       ========================================================= -->
+  <script>
+    const WORLD_W = 1920;
+    const WORLD_H = 1120;
+    const TARGET_CENTS = 13000; // R$ 130,00 exatos
+    const LOCAL_RANKING_KEY = 'missao130_ranking_eterno_v3';
+
+    let gameMode = '1P';
+    let selectedDuration = 120;
+    let timeLeft = 120;
+    let gameState = 'MENU';
+    let animFrameId = null;
+    let lastTimestamp = 0;
+
+    window.cloudRankingConnected = false;
+    window.eternalRankingList = [];
+    window.cloudSaveFn = null;
+    let currentRankingTab = 'top10';
+
+    const playerPhotos = {
+      1: {
+        img: new Image(),
+        loaded: false,
+        defaultSrc: 'images (1)élane.jpg'
+      },
+      2: {
+        img: new Image(),
+        loaded: false,
+        defaultSrc: 'homembranco.jpg'
+      }
+    };
+
+    function bindPlayerPhoto(playerId, src) {
+      const entry = playerPhotos[playerId];
+      entry.loaded = false;
+      entry.img = new Image();
+      entry.img.onload = () => {
+        entry.loaded = true;
+        const previewEl = document.getElementById(`img-p${playerId}-preview`);
+        const hudEl = document.getElementById(`hud-img-p${playerId}`);
+        if (previewEl) previewEl.src = src;
+        if (hudEl) hudEl.src = src;
+      };
+      entry.img.onerror = () => {
+        entry.loaded = false;
+      };
+      entry.img.src = src;
+    }
+
+    function handleCustomPhotoUpload(playerId, event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        if (e.target && e.target.result) {
+          bindPlayerPhoto(playerId, e.target.result);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function formatCents(cents) {
+      const reais = (cents / 100).toFixed(2).replace('.', ',');
+      return `R$ ${reais}`;
+    }
+
+    const FEDERAL_PRODUCTS = [
+      { id: 'fed_cafe', name: 'Café Torrado', emoji: '☕', category: 'FEDERAL', baseCents: 1800, finalCents: 1800 },
+      { id: 'fed_farinha', name: 'Farinha de Trigo', emoji: '🌾', category: 'FEDERAL', baseCents: 800, finalCents: 800 },
+      { id: 'fed_leitecond', name: 'Leite Condensado', emoji: '🥫', category: 'FEDERAL', baseCents: 900, finalCents: 900 },
+      { id: 'fed_pao', name: 'Pão de Forma', emoji: '🍞', category: 'FEDERAL', baseCents: 1000, finalCents: 1000 },
+      { id: 'fed_iogurte', name: 'Iogurte Natural 1L', emoji: '🥛', category: 'FEDERAL', baseCents: 1200, finalCents: 1200 },
+      { id: 'fed_picanha', name: 'Picanha Bovina', emoji: '🥩', category: 'FEDERAL', baseCents: 4500, finalCents: 4500 },
+      { id: 'fed_feijao', name: 'Feijão Carioca', emoji: '🫘', category: 'FEDERAL', baseCents: 1100, finalCents: 1100 },
+      { id: 'fed_acucar', name: 'Açúcar Cristal', emoji: '🧂', category: 'FEDERAL', baseCents: 700, finalCents: 700 },
+      { id: 'fed_oleo', name: 'Óleo de Soja', emoji: '🫗', category: 'FEDERAL', baseCents: 1000, finalCents: 1000 },
+      { id: 'fed_ovos', name: 'Bandeja de Ovos', emoji: '🥚', category: 'FEDERAL', baseCents: 1500, finalCents: 1500 },
+      { id: 'fed_arroz', name: 'Arroz Branco 5kg', emoji: '🍚', category: 'FEDERAL', baseCents: 2600, finalCents: 2600 },
+      { id: 'fed_macarrao', name: 'Macarrão Espaguete', emoji: '🍝', category: 'FEDERAL', baseCents: 600, finalCents: 600 },
+      { id: 'fed_frango', name: 'Peito de Frango', emoji: '🍗', category: 'FEDERAL', baseCents: 2200, finalCents: 2200 },
+      { id: 'fed_queijo', name: 'Queijo Minas', emoji: '🧀', category: 'FEDERAL', baseCents: 1900, finalCents: 1900 },
+      { id: 'fed_banana', name: 'Cacho de Banana', emoji: '🍌', category: 'FEDERAL', baseCents: 800, finalCents: 800 },
+      { id: 'fed_maca', name: 'Maçã Gala', emoji: '🍎', category: 'FEDERAL', baseCents: 1300, finalCents: 1300 },
+      { id: 'fed_tomate', name: 'Tomate Italiano', emoji: '🍅', category: 'FEDERAL', baseCents: 900, finalCents: 900 },
+      { id: 'fed_batata', name: 'Batata Inglesa', emoji: '🥔', category: 'FEDERAL', baseCents: 700, finalCents: 700 }
+    ];
+
+    const ESTADUAL_RAW = [
+      { id: 'est_cafe', name: 'Café Gourmet', emoji: '☕', baseCents: 2000 },
+      { id: 'est_farinha', name: 'Farinha Especial', emoji: '🌾', baseCents: 1000 },
+      { id: 'est_leitecond', name: 'Doce de Leite', emoji: '🥫', baseCents: 1000 },
+      { id: 'est_pao', name: 'Pão Artesanal', emoji: '🥖', baseCents: 1000 },
+      { id: 'est_iogurte', name: 'Iogurte Grego', emoji: '🍨', baseCents: 1500 },
+      { id: 'est_picanha', name: 'Picanha Premium', emoji: '🥩', baseCents: 4000 },
+      { id: 'est_feijao', name: 'Feijão Preto', emoji: '🫘', baseCents: 1000 },
+      { id: 'est_acucar', name: 'Açúcar Mascavo', emoji: '🍯', baseCents: 1000 },
+      { id: 'est_oleo', name: 'Óleo Composto', emoji: '🫗', baseCents: 1000 },
+      { id: 'est_ovos', name: 'Ovos Caipiras', emoji: '🥚', baseCents: 1500 },
+      { id: 'est_manteiga', name: 'Manteiga Extra', emoji: '🧈', baseCents: 1500 },
+      { id: 'est_suco', name: 'Suco Integral', emoji: '🧃', baseCents: 1000 },
+      { id: 'est_biscoito', name: 'Biscoito Recheado', emoji: '🍪', baseCents: 500 },
+      { id: 'est_chocolate', name: 'Barra Chocolate', emoji: '🍫', baseCents: 1000 },
+      { id: 'est_mel', name: 'Mel Silvestre', emoji: '🍯', baseCents: 2000 },
+      { id: 'est_sorvete', name: 'Pote de Sorvete', emoji: '🍨', baseCents: 2500 },
+      { id: 'est_azeite', name: 'Azeite Extra', emoji: '🫒', baseCents: 3000 },
+      { id: 'est_cereal', name: 'Cereal Matinal', emoji: '🥣', baseCents: 1500 }
+    ];
+
+    const ESTADUAL_PRODUCTS = ESTADUAL_RAW.map(item => ({
+      ...item,
+      category: 'ESTADUAL',
+      finalCents: Math.round(item.baseCents * 1.22)
+    }));
+
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playTone(freq, type, duration, gainVal = 0.12, delay = 0) {
+      try {
+        ensureAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (e) {}
+    }
+
+    function playCashRegisterSound() {
+      playTone(880, 'triangle', 0.12, 0.15, 0);
+      playTone(1318.5, 'sine', 0.22, 0.18, 0.08);
+    }
+
+    function playErrorSound() {
+      playTone(220, 'sawtooth', 0.22, 0.16, 0);
+      playTone(155, 'sawtooth', 0.30, 0.16, 0.14);
+    }
+
+    function playVictoryFanfare() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, i) => playTone(n, 'triangle', 0.25, 0.16, i * 0.11));
+    }
+
+    function drawPlayerAvatarOnCanvas(ctx, playerId, cx, cy, radius) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.clip();
+
+      const photoEntry = playerPhotos[playerId];
+      if (photoEntry && photoEntry.loaded && photoEntry.img.naturalWidth > 0) {
+        const img = photoEntry.img;
+        const iw = img.naturalWidth;
+        const ih = img.naturalHeight;
+        const side = Math.min(iw, ih);
+        const sx = (iw - side) / 2;
+        const sy = Math.max(0, (ih - side) * 0.18);
+        ctx.drawImage(img, sx, sy, side, side, cx - radius, cy - radius, radius * 2, radius * 2);
+      } else {
+        ctx.fillStyle = playerId === 1 ? '#7f1d1d' : '#f8fafc';
+        ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+        ctx.fillStyle = playerId === 1 ? '#fecaca' : '#1e293b';
+        ctx.font = `bold ${Math.round(radius * 0.75)}px Inter, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(playerId === 1 ? 'J1' : 'J2', cx, cy);
+      }
+
+      ctx.restore();
+    }
+
+    let shelves = [];
+    let players = [];
+    let floatingTexts = [];
+    const keysPressed = {};
+    const touchDirs = { up: false, down: false, left: false, right: false };
+
+    function setGameMode(mode) {
+      gameMode = mode;
+      const b1 = document.getElementById('btn-mode-1p');
+      const b2 = document.getElementById('btn-mode-2p');
+      if (mode === '1P') {
+        b1.className = 'py-2 px-3 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 text-white border-2 border-emerald-300 shadow cursor-pointer';
+        b2.className = 'py-2 px-3 rounded-xl font-bold text-xs sm:text-sm bg-slate-800 text-slate-300 border-2 border-slate-600 hover:border-slate-400 cursor-pointer';
+      } else {
+        b2.className = 'py-2 px-3 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 text-white border-2 border-emerald-300 shadow cursor-pointer';
+        b1.className = 'py-2 px-3 rounded-xl font-bold text-xs sm:text-sm bg-slate-800 text-slate-300 border-2 border-slate-600 hover:border-slate-400 cursor-pointer';
+      }
+    }
+
+    function setDuration(secs) {
+      selectedDuration = secs;
+      [90, 120, 180].forEach(d => {
+        const btn = document.getElementById(`btn-time-${d}`);
+        if (!btn) return;
+        if (d === secs) {
+          btn.className = 'py-2 px-2 rounded-xl font-bold text-xs bg-amber-400 text-slate-950 border-2 border-white font-extrabold cursor-pointer';
+        } else {
+          btn.className = 'py-2 px-2 rounded-xl font-bold text-xs bg-slate-800 text-slate-300 border border-slate-600 cursor-pointer';
+        }
+      });
+    }
+
+    function setTouchDir(dir, state) {
+      touchDirs[dir] = state;
+    }
+
+    function buildSupermarketShelves() {
+      shelves = [];
+      const mixedProducts = [];
+      for (let i = 0; i < 18; i++) {
+        if (i % 2 === 0) {
+          mixedProducts.push(FEDERAL_PRODUCTS[i], ESTADUAL_PRODUCTS[i]);
+        } else {
+          mixedProducts.push(ESTADUAL_PRODUCTS[i], FEDERAL_PRODUCTS[i]);
+        }
+      }
+
+      const rowsY = [190, 520, 850];
+      const colsX = [340, 1020];
+      let idx = 0;
+
+      rowsY.forEach(ry => {
+        colsX.forEach(cx => {
+          for (let slot = 0; slot < 6; slot++) {
+            const prod = mixedProducts[idx++];
+            const sx = cx + slot * 95;
+            const sy = ry;
+            shelves.push({
+              x: sx,
+              y: sy,
+              w: 84,
+              h: 96,
+              product: prod
+            });
+          }
+        });
+      });
+    }
+
+    function shuffleList(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // Escolhe o próximo item estadual sem repetir ID e sem ultrapassar TARGET_CENTS
+    function pickNextCpuProduct(cpu) {
+      const ownedIds = new Set(cpu.cart.map(item => item.id));
+      const remainingCents = TARGET_CENTS - cpu.totalCents;
+      if (remainingCents <= 0) return null;
+
+      const candidates = ESTADUAL_PRODUCTS.filter(
+        item => !ownedIds.has(item.id) && item.finalCents <= remainingCents
+      );
+      if (candidates.length === 0) return null;
+
+      // Prioriza item que feche exatamente R$ 130,00 se existir
+      const exactHit = candidates.find(item => item.finalCents === remainingCents);
+      if (exactHit) return exactHit;
+
+      // Caso contrário, escolhe entre os itens válidos que cabem no orçamento restante
+      const shuffled = shuffleList(candidates);
+      return shuffled[0] || null;
+    }
+
+    function createPlayer(id, isCpu) {
+      const isP1 = id === 1;
+      return {
+        id,
+        name: isP1 ? 'Jogador 1 – Mulher RJ' : (isCpu ? 'CPU – Homem RJ' : 'Jogador 2 – Homem RJ'),
+        shortRole: isP1 ? 'Mulher RJ (Federal 0%)' : 'Homem RJ (Estadual 22%)',
+        allowedCategory: isP1 ? 'FEDERAL' : 'ESTADUAL',
+        isCpu,
+        x: isP1 ? 160 : 1760,
+        y: 560,
+        radius: 26,
+        speed: 320,
+        cart: [],
+        totalCents: 0,
+        finished: false,
+        finishTime: null,
+        score: 0,
+        statusMsg: isP1 ? 'Pegue produtos FEDERAIS (0%) até R$ 130,00!' : 'Pegue produtos ESTADUAIS (22%) até R$ 130,00!',
+        statusTimer: 4.0,
+        cpuCurrentTargetId: null,
+        cpuActionCooldown: 0
+      };
+    }
+
+    function spawnFloatingText(x, y, text, color) {
+      floatingTexts.push({ x, y, text, color, life: 1.5 });
+    }
+
+    function checkAutoCompletePurchase(p) {
+      if (!p || p.finished || gameState !== 'PLAYING') return false;
+      if (p.cart.length === 0) return false;
+      if (p.totalCents !== TARGET_CENTS) return false;
+
+      const allValidCategory = p.cart.every(item => item.category === p.allowedCategory);
+      if (!allValidCategory) return false;
+
+      p.finished = true;
+      p.finishTime = selectedDuration - timeLeft;
+      p.statusMsg = '🏆 MISSÃO CONCLUÍDA! Carrinho fechado em R$ 130,00 exatos!';
+      playVictoryFanfare();
+      spawnFloatingText(p.x, p.y - 46, '🏆 COMPRA R$ 130,00 CONCLUÍDA!', '#34d399');
+      updatePlayerHUD(p);
+
+      if (players.every(pl => pl.finished)) {
+        endGame();
+      }
+      return true;
+    }
+
+    function getNearestShelf(player) {
+      let best = null;
+      let bestDist = 120;
+      for (const s of shelves) {
+        const cx = s.x + s.w / 2;
+        const cy = s.y + s.h / 2;
+        const dist = Math.hypot(player.x - cx, player.y - cy);
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = s;
+        }
+      }
+      return best;
+    }
+
+    function emptyPlayerCartOnWrongCategory(p, prod) {
+      playErrorSound();
+      p.cart = [];
+      p.totalCents = 0;
+      p.cpuCurrentTargetId = null;
+      p.statusMsg = `⚠️ ${prod.name} é ${prod.category}! Carrinho esvaziado para recomeçar.`;
+      p.statusTimer = 3.2;
+      spawnFloatingText(p.x, p.y - 40, 'CATEGORIA ERRADA! CARRINHO ESVAZIADO', '#f87171');
+      updatePlayerHUD(p);
+    }
+
+    function buySpecificShelfProduct(p, shelf) {
+      if (!p || p.finished || !shelf || gameState !== 'PLAYING') return false;
+      const prod = shelf.product;
+
+      if (prod.category !== p.allowedCategory) {
+        emptyPlayerCartOnWrongCategory(p, prod);
+        return false;
+      }
+
+      if (p.totalCents + prod.finalCents > TARGET_CENTS) {
+        playErrorSound();
+        p.cart = [];
+        p.totalCents = 0;
+        p.cpuCurrentTargetId = null;
+        p.statusMsg = '💸 Passou de R$ 130,00! Carrinho esvaziado para recomeçar.';
+        p.statusTimer = 2.8;
+        spawnFloatingText(p.x, p.y - 40, 'PASSOU DE R$ 130,00!', '#fbbf24');
+        updatePlayerHUD(p);
+        return false;
+      }
+
+      const unitEntry = {
+        ...prod,
+        unitIndex: p.cart.filter(item => item.id === prod.id).length + 1,
+        addedAt: performance.now()
+      };
+      p.cart.push(unitEntry);
+      p.totalCents += prod.finalCents;
+      playCashRegisterSound();
+      spawnFloatingText(
+        p.x,
+        p.y - 38,
+        `+${formatCents(prod.finalCents)} (${prod.name})`,
+        p.id === 1 ? '#fca5a5' : '#fde047'
+      );
+
+      updatePlayerHUD(p);
+
+      if (checkAutoCompletePurchase(p)) {
+        return true;
+      }
+
+      const remaining = TARGET_CENTS - p.totalCents;
+      p.statusMsg = `✅ +${prod.name} • Falta ${formatCents(remaining)}`;
+      p.statusTimer = 2.2;
+      return true;
+    }
+
+    function buyNearbyProduct(playerId) {
+      if (gameState !== 'PLAYING') return;
+      const p = players.find(pl => pl.id === playerId);
+      if (!p || p.finished) return;
+
+      const shelf = getNearestShelf(p);
+      if (!shelf) {
+        p.statusMsg = 'Aproxime-se de uma gôndola!';
+        p.statusTimer = 1.4;
+        return;
+      }
+
+      buySpecificShelfProduct(p, shelf);
+    }
+
+    function finishPlayerShopping(playerId) {
+      if (gameState !== 'PLAYING') return;
+      const p = players.find(pl => pl.id === playerId);
+      if (!p || p.finished) return;
+
+      if (checkAutoCompletePurchase(p)) {
+        return;
+      }
+
+      if (p.totalCents !== TARGET_CENTS) {
+        playErrorSound();
+        p.statusMsg = `❌ O carrinho tem ${formatCents(p.totalCents)}. Precisa de exatos R$ 130,00!`;
+        p.statusTimer = 2.5;
+      }
+    }
+
+    function updatePlayerHUD(p) {
+      const totEl = document.getElementById(`hud-p${p.id}-total`);
+      const cntEl = document.getElementById(`hud-p${p.id}-count`);
+      if (totEl) totEl.textContent = formatCents(p.totalCents);
+      if (cntEl) cntEl.textContent = `(${p.cart.length} ${p.cart.length === 1 ? 'item' : 'itens'}${p.finished ? ' ✅' : ''})`;
+    }
+
+    function startGame() {
+      ensureAudio();
+      document.getElementById('screen-start').classList.add('hidden');
+      document.getElementById('modal-gameover').classList.add('hidden');
+      document.getElementById('screen-game').classList.remove('hidden');
+
+      const isCpu = gameMode === '1P';
+      document.getElementById('hud-p2-label').textContent = isCpu
+        ? 'CPU • HOMEM RJ (ESTADUAL 22%)'
+        : 'JOGADOR 2 – HOMEM RJ (ESTADUAL 22%)';
+      document.getElementById('controls-p2-bar').style.display = isCpu ? 'none' : 'flex';
+
+      buildSupermarketShelves();
+      players = [createPlayer(1, false), createPlayer(2, isCpu)];
+      floatingTexts = [];
+      timeLeft = selectedDuration;
+      gameState = 'PLAYING';
+
+      players.forEach(updatePlayerHUD);
+      resizeGameCanvas();
+
+      lastTimestamp = performance.now();
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      animFrameId = requestAnimationFrame(gameLoop);
+    }
+
+    function resetAndStart() {
+      startGame();
+    }
+
+    function returnToMenu() {
+      gameState = 'MENU';
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      document.getElementById('screen-game').classList.add('hidden');
+      document.getElementById('modal-gameover').classList.add('hidden');
+      document.getElementById('screen-start').classList.remove('hidden');
+    }
+
+    // =========================================================
+    // MOVIMENTAÇÃO, COLISÃO E IA ATIVA DA CPU
+    // =========================================================
+    function moveWithShelfCollision(p, dx, dy) {
+      const margin = 36;
+      let nextX = Math.max(margin, Math.min(WORLD_W - margin, p.x + dx));
+      let nextY = Math.max(margin, Math.min(WORLD_H - margin, p.y + dy));
+
+      let hitX = false;
+      for (const s of shelves) {
+        if (nextX + p.radius > s.x && nextX - p.radius < s.x + s.w &&
+            p.y + p.radius > s.y && p.y - p.radius < s.y + s.h) {
+          hitX = true;
+          break;
+        }
+      }
+      if (!hitX) p.x = nextX;
+
+      let hitY = false;
+      for (const s of shelves) {
+        if (p.x + p.radius > s.x && p.x - p.radius < s.x + s.w &&
+            nextY + p.radius > s.y && nextY - p.radius < s.y + s.h) {
+          hitY = true;
+          break;
+        }
+      }
+      if (!hitY) p.y = nextY;
+    }
+
+    function updateCpuPlayer(cpu, dt) {
+      if (cpu.finished || gameState !== 'PLAYING') return;
+
+      if (cpu.totalCents === TARGET_CENTS && cpu.cart.length > 0) {
+        checkAutoCompletePurchase(cpu);
+        return;
+      }
+
+      if (cpu.cpuActionCooldown > 0) {
+        cpu.cpuActionCooldown -= dt;
+        return;
+      }
+
+      const ownedIds = new Set(cpu.cart.map(item => item.id));
+      let targetItem = ESTADUAL_PRODUCTS.find(
+        it => it.id === cpu.cpuCurrentTargetId && !ownedIds.has(it.id) && (cpu.totalCents + it.finalCents <= TARGET_CENTS)
+      );
+
+      if (!targetItem) {
+        targetItem = pickNextCpuProduct(cpu);
+        cpu.cpuCurrentTargetId = targetItem ? targetItem.id : null;
+      }
+
+      if (!targetItem) return;
+
+      const targetShelf = shelves.find(s => s.product.id === targetItem.id);
+      if (!targetShelf) {
+        cpu.cpuCurrentTargetId = null;
+        return;
+      }
+
+      const goalX = targetShelf.x + targetShelf.w / 2;
+      const goalY = targetShelf.y + targetShelf.h + 44;
+
+      const distToGoal = Math.hypot(goalX - cpu.x, goalY - cpu.y);
+      if (distToGoal <= 48) {
+        const bought = buySpecificShelfProduct(cpu, targetShelf);
+        cpu.cpuCurrentTargetId = null;
+        if (bought) {
+          cpu.cpuActionCooldown = 0.25;
+          checkAutoCompletePurchase(cpu);
+        }
+        return;
+      }
+
+      const freeCorridorsY = [95, 390, 725, 1025];
+      let targetX = goalX;
+      let targetY = goalY;
+
+      const playerRowBand = Math.floor(cpu.y / 330);
+      const goalRowBand = Math.floor(goalY / 330);
+
+      if (playerRowBand !== goalRowBand || Math.abs(cpu.y - goalY) > 65) {
+        const laneY = freeCorridorsY.reduce((best, yVal) =>
+          Math.abs(yVal - goalY) < Math.abs(best - goalY) ? yVal : best
+        );
+        const sideLaneX = cpu.x < 960 ? 220 : 1700;
+        if (Math.abs(cpu.x - sideLaneX) > 40 && Math.abs(cpu.y - laneY) > 45) {
+          targetX = sideLaneX;
+          targetY = cpu.y;
+        } else {
+          targetX = sideLaneX;
+          targetY = laneY;
+        }
+      }
+
+      const angle = Math.atan2(targetY - cpu.y, targetX - cpu.x);
+      const stepDist = cpu.speed * 0.95 * dt;
+      moveWithShelfCollision(cpu, Math.cos(angle) * stepDist, Math.sin(angle) * stepDist);
+    }
+
+    function updateGame(dt) {
+      if (gameState !== 'PLAYING') return;
+
+      timeLeft -= dt;
+      if (timeLeft <= 0) {
+        timeLeft = 0;
+        endGame();
+        return;
+      }
+
+      const mins = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+      const secs = String(Math.floor(timeLeft % 60)).padStart(2, '0');
+      document.getElementById('hud-timer').textContent = `${mins}:${secs}`;
+
+      const p1 = players[0];
+      if (p1 && !p1.finished) {
+        let vx = 0, vy = 0;
+        if (keysPressed['KeyW'] || touchDirs.up) vy -= 1;
+        if (keysPressed['KeyS'] || touchDirs.down) vy += 1;
+        if (keysPressed['KeyA'] || touchDirs.left) vx -= 1;
+        if (keysPressed['KeyD'] || touchDirs.right) vx += 1;
+        if (vx !== 0 || vy !== 0) {
+          const len = Math.hypot(vx, vy);
+          moveWithShelfCollision(p1, (vx / len) * p1.speed * dt, (vy / len) * p1.speed * dt);
+        }
+        if (p1.statusTimer > 0) p1.statusTimer -= dt;
+        checkAutoCompletePurchase(p1);
+      }
+
+      const p2 = players[1];
+      if (p2 && !p2.finished) {
+        if (p2.isCpu) {
+          updateCpuPlayer(p2, dt);
+        } else {
+          let vx2 = 0, vy2 = 0;
+          if (keysPressed['ArrowUp']) vy2 -= 1;
+          if (keysPressed['ArrowDown']) vy2 += 1;
+          if (keysPressed['ArrowLeft']) vx2 -= 1;
+          if (keysPressed['ArrowRight']) vx2 += 1;
+          if (vx2 !== 0 || vy2 !== 0) {
+            const len2 = Math.hypot(vx2, vy2);
+            moveWithShelfCollision(p2, (vx2 / len2) * p2.speed * dt, (vy2 / len2) * p2.speed * dt);
+          }
+        }
+        if (p2.statusTimer > 0) p2.statusTimer -= dt;
+        checkAutoCompletePurchase(p2);
+      }
+
+      floatingTexts = floatingTexts
+        .map(ft => ({ ...ft, y: ft.y - 36 * dt, life: ft.life - dt }))
+        .filter(ft => ft.life > 0);
+    }
+
+    function resizeGameCanvas() {
+      const container = document.getElementById('canvas-container');
+      const canvas = document.getElementById('game-canvas');
+      if (!container || !canvas) return;
+      canvas.width = Math.max(320, container.clientWidth);
+      canvas.height = Math.max(240, container.clientHeight);
+      if (gameState === 'PLAYING') {
+        renderGame();
+      }
+    }
+
+    window.addEventListener('resize', resizeGameCanvas);
+
+    function renderViewport(ctx, focusPlayer, vx, vy, vw, vh) {
+      if (!focusPlayer) return;
+      const isCompleted130 = focusPlayer.finished && focusPlayer.totalCents === TARGET_CENTS;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(vx, vy, vw, vh);
+      ctx.clip();
+
+      if (isCompleted130) {
+        ctx.filter = 'blur(6px)';
+      }
+
+      const floorGrad = ctx.createLinearGradient(0, 0, 0, WORLD_H);
+      floorGrad.addColorStop(0, '#eef2f6');
+      floorGrad.addColorStop(0.5, '#e2e8f0');
+      floorGrad.addColorStop(1, '#dbe4ee');
+      ctx.fillStyle = floorGrad;
+      ctx.fillRect(vx, vy, vw, vh);
+
+      const camX = Math.max(0, Math.min(WORLD_W - vw, focusPlayer.x - vw / 2));
+      const camY = Math.max(0, Math.min(WORLD_H - vh, focusPlayer.y - vh / 2));
+      ctx.translate(vx - camX, vy - camY);
+
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx <= WORLD_W; gx += 80) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, WORLD_H);
+        ctx.stroke();
+      }
+      for (let gy = 0; gy <= WORLD_H; gy += 80) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(WORLD_W, gy);
+        ctx.stroke();
+      }
+
+      const corridorLanes = [
+        { x: 260, y: 78, w: 1400, h: 36, color: 'rgba(148, 163, 184, 0.22)' },
+        { x: 260, y: 372, w: 1400, h: 36, color: 'rgba(148, 163, 184, 0.22)' },
+        { x: 260, y: 707, w: 1400, h: 36, color: 'rgba(148, 163, 184, 0.22)' },
+        { x: 260, y: 1007, w: 1400, h: 36, color: 'rgba(148, 163, 184, 0.22)' }
+      ];
+      corridorLanes.forEach(lane => {
+        ctx.fillStyle = lane.color;
+        ctx.beginPath();
+        ctx.roundRect(lane.x, lane.y, lane.w, lane.h, 10);
+        ctx.fill();
+      });
+
+      const sideZones = [
+        { x: 36, y: 130, w: 150, h: 220, title: 'SETOR\nHORTIFRÚTI', accent: '#16a34a' },
+        { x: 36, y: 760, w: 150, h: 220, title: 'PADARIA &\nMATINAIS', accent: '#d97706' },
+        { x: 1734, y: 130, w: 150, h: 220, title: 'AÇOUGUE &\nLATICÍNIOS', accent: '#dc2626' },
+        { x: 1734, y: 760, w: 150, h: 220, title: 'MERCEARIA\nESPECIAL', accent: '#2563eb' }
+      ];
+      sideZones.forEach(z => {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.08)';
+        ctx.strokeStyle = z.accent;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(z.x, z.y, z.w, z.h, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = z.accent;
+        ctx.fillRect(z.x, z.y, z.w, 26);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 10px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        const lines = z.title.split('\n');
+        ctx.fillText(lines[0], z.x + z.w / 2, z.y + 17);
+        ctx.fillStyle = '#334155';
+        ctx.font = 'bold 11px Inter, sans-serif';
+        ctx.fillText(lines[1] || '', z.x + z.w / 2, z.y + 52);
+      });
+
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 18;
+      ctx.strokeRect(0, 0, WORLD_W, WORLD_H);
+
+      const sectorLabels = [
+        { x: 625, y: 55, text: 'CORREDOR 01 • PRODUTOS MISTOS (FEDERAL 0% / ESTADUAL 22%)' },
+        { x: 625, y: 390, text: 'CORREDOR 02 • CONFIRA A CATEGORIA E ACUMULE ATÉ R$ 130,00' },
+        { x: 625, y: 725, text: 'CORREDOR 03 • CONCLUSÃO AUTOMÁTICA EM R$ 130,00 EXATOS' }
+      ];
+      sectorLabels.forEach(lbl => {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.beginPath();
+        ctx.roundRect(lbl.x - 255, lbl.y - 14, 510, 24, 8);
+        ctx.fill();
+        ctx.fillStyle = '#fde047';
+        ctx.font = 'bold 11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(lbl.text, lbl.x, lbl.y + 2);
+      });
+
+      const rackGroups = [
+        { x: 332, y: 182, w: 586, h: 112 },
+        { x: 1012, y: 182, w: 586, h: 112 },
+        { x: 332, y: 512, w: 586, h: 112 },
+        { x: 1012, y: 512, w: 586, h: 112 },
+        { x: 332, y: 842, w: 586, h: 112 },
+        { x: 1012, y: 842, w: 586, h: 112 }
+      ];
+      rackGroups.forEach(rg => {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
+        ctx.beginPath();
+        ctx.roundRect(rg.x + 4, rg.y + 6, rg.w, rg.h, 14);
+        ctx.fill();
+
+        ctx.fillStyle = '#334155';
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(rg.x, rg.y, rg.w, rg.h, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(rg.x + 6, rg.y + 52, rg.w - 12, 4);
+        ctx.fillRect(rg.x + 6, rg.y + 88, rg.w - 12, 5);
+      });
+
+      const nearShelf = getNearestShelf(focusPlayer);
+      for (const s of shelves) {
+        const isFed = s.product.category === 'FEDERAL';
+        const isNear = nearShelf === s;
+
+        ctx.fillStyle = isNear ? '#fef08a' : '#475569';
+        ctx.beginPath();
+        ctx.roundRect(s.x - 3, s.y - 3, s.w + 6, s.h + 6, 12);
+        ctx.fill();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.roundRect(s.x, s.y, s.w, s.h, 10);
+        ctx.fill();
+
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(s.x + 3, s.y + s.h - 8, s.w - 6, 4);
+
+        ctx.fillStyle = isFed ? '#dc2626' : '#facc15';
+        ctx.fillRect(s.x + 4, s.y + 4, s.w - 8, 16);
+
+        ctx.fillStyle = isFed ? '#ffffff' : '#0f172a';
+        ctx.font = 'bold 9px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(isFed ? 'FEDERAL 0%' : 'ESTADUAL 22%', s.x + s.w / 2, s.y + 15);
+
+        ctx.font = '26px sans-serif';
+        ctx.fillText(s.product.emoji, s.x + s.w / 2, s.y + 46);
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 9px Inter, sans-serif';
+        ctx.fillText(s.product.name.slice(0, 12), s.x + s.w / 2, s.y + 64);
+
+        ctx.fillStyle = '#34d399';
+        ctx.font = 'bold 11px Orbitron, monospace';
+        ctx.fillText(formatCents(s.product.finalCents), s.x + s.w / 2, s.y + 84);
+      }
+
+      for (const p of players) {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y + 26, 30, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = p.id === 1 ? '#dc2626' : '#f59e0b';
+        ctx.beginPath();
+        ctx.roundRect(p.x - 26, p.y - 4, 52, 30, 8);
+        ctx.fill();
+
+        ctx.fillStyle = '#020617';
+        ctx.fillRect(p.x - 22, p.y + 3, 44, 17);
+        ctx.fillStyle = p.totalCents === TARGET_CENTS ? '#34d399' : '#38bdf8';
+        ctx.font = 'bold 9px Orbitron, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(formatCents(p.totalCents), p.x, p.y + 15);
+
+        drawPlayerAvatarOnCanvas(ctx, p.id, p.x, p.y - 20, 26);
+        ctx.strokeStyle = p.id === 1 ? '#ef4444' : '#facc15';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y - 20, 26, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.90)';
+        ctx.beginPath();
+        ctx.roundRect(p.x - 68, p.y - 64, 136, 17, 6);
+        ctx.fill();
+        ctx.fillStyle = p.id === 1 ? '#fca5a5' : '#fde047';
+        ctx.font = 'bold 9px Inter, sans-serif';
+        ctx.fillText(
+          p.id === 1 ? 'JOGADOR 1 – MULHER RJ' : (p.isCpu ? 'CPU – HOMEM RJ' : 'JOGADOR 2 – HOMEM RJ'),
+          p.x,
+          p.y - 52
+        );
+      }
+
+      for (const ft of floatingTexts) {
+        ctx.fillStyle = ft.color;
+        ctx.font = 'bold 14px Fredoka, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(ft.text, ft.x, ft.y);
+      }
+
+      ctx.restore();
+
+      if (isCompleted130) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(vx, vy, vw, vh);
+        ctx.clip();
+
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.52)';
+        ctx.fillRect(vx, vy, vw, vh);
+
+        const cardW = Math.min(340, vw - 28);
+        const cardH = 116;
+        const cardX = vx + (vw - cardW) / 2;
+        const cardY = vy + (vh - cardH) / 2;
+
+        ctx.fillStyle = 'rgba(6, 78, 59, 0.95)';
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(cardX, cardY, cardW, cardH, 18);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#6ee7b7';
+        ctx.font = 'bold 18px Fredoka, sans-serif';
+        ctx.fillText('✅ MISSÃO CONCLUÍDA!', vx + vw / 2, cardY + 36);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 15px Orbitron, monospace';
+        ctx.fillText('R$ 130,00 EXATOS', vx + vw / 2, cardY + 64);
+
+        ctx.fillStyle = '#d1fae5';
+        ctx.font = 'bold 12px Inter, sans-serif';
+        ctx.fillText('Aguardando o outro jogador finalizar...', vx + vw / 2, cardY + 90);
+        ctx.restore();
+      }
+
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.88)';
+      ctx.fillRect(vx + 8, vy + vh - 34, vw - 16, 26);
+      ctx.fillStyle = focusPlayer.id === 1 ? '#fca5a5' : '#fde047';
+      ctx.font = 'bold 11px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(focusPlayer.statusMsg, vx + 16, vy + vh - 17);
+    }
+
+    function renderGame() {
+      const canvas = document.getElementById('game-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      if (players.length < 2) return;
+
+      if (W >= 768) {
+        const halfW = Math.floor(W / 2);
+        renderViewport(ctx, players[0], 0, 0, halfW - 2, H);
+        renderViewport(ctx, players[1], halfW + 2, 0, halfW - 2, H);
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(halfW - 2, 0, 4, H);
+      } else {
+        const halfH = Math.floor(H / 2);
+        renderViewport(ctx, players[0], 0, 0, W, halfH - 2);
+        renderViewport(ctx, players[1], 0, halfH + 2, W, halfH - 2);
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(0, halfH - 2, W, 4);
+      }
+    }
+
+    function gameLoop(timestamp) {
+      const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+      lastTimestamp = timestamp;
+      updateGame(dt);
+      renderGame();
+      if (gameState === 'PLAYING') {
+        animFrameId = requestAnimationFrame(gameLoop);
+      }
+    }
+
+    function calculatePlayerScore(p) {
+      if (p.totalCents === TARGET_CENTS) {
+        const timeUsed = p.finishTime !== null ? p.finishTime : selectedDuration;
+        const speedBonus = Math.max(0, Math.round((selectedDuration - timeUsed) * 15));
+        const itemsBonus = p.cart.length * 250;
+        return 1000 + itemsBonus + speedBonus;
+      }
+      return Math.round(p.totalCents / 20);
+    }
+
+    function endGame() {
+      if (gameState === 'GAMEOVER') return;
+      gameState = 'GAMEOVER';
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+
+      players.forEach(p => {
+        p.score = calculatePlayerScore(p);
+      });
+
+      const p1 = players[0];
+      const p2 = players[1];
+
+      let winnerText = '';
+      if (p1.score > p2.score) {
+        winnerText = '🏆 VITÓRIA DE JOGADOR 1 – MULHER RJ!';
+      } else if (p2.score > p1.score) {
+        winnerText = `🏆 VITÓRIA DE ${p2.name.toUpperCase()}!`;
+      } else {
+        winnerText = '🤝 EMPATE TÉCNICO NA CORRIDA DOS IMPOSTOS!';
+      }
+
+      document.getElementById('result-title').textContent = winnerText;
+      document.getElementById('result-subtitle').textContent = 'Confira o desempenho de cada carrinho e registre seu nome no Ranking Eterno!';
+
+      document.getElementById('res-p1-total').textContent = formatCents(p1.totalCents);
+      document.getElementById('res-p1-detail').textContent = `${p1.cart.length} itens • ${p1.score} pts`;
+
+      document.getElementById('res-p2-total').textContent = formatCents(p2.totalCents);
+      document.getElementById('res-p2-detail').textContent = `${p2.cart.length} itens • ${p2.score} pts`;
+
+      const inputsContainer = document.getElementById('identify-inputs');
+      inputsContainer.innerHTML = '';
+      players.filter(p => !p.isCpu).forEach(p => {
+        const row = document.createElement('div');
+        row.className = 'flex flex-col sm:flex-row items-stretch sm:items-center gap-2';
+        row.innerHTML = `
+          <span class="text-xs font-extrabold text-amber-300 sm:w-44">${p.name}:</span>
+          <input id="input-name-p${p.id}" type="text" maxlength="24" placeholder="Digite seu nome ou apelido..." class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-600 text-white text-sm focus:border-cyan-400 outline-none" />
+        `;
+        inputsContainer.appendChild(row);
+      });
+
+      document.getElementById('save-feedback').classList.add('hidden');
+      document.getElementById('btn-save-score').disabled = false;
+      document.getElementById('modal-gameover').classList.remove('hidden');
+    }
+
+    function loadLocalRanking() {
+      try {
+        const raw = localStorage.getItem(LOCAL_RANKING_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveLocalRanking(list) {
+      try {
+        localStorage.setItem(LOCAL_RANKING_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    async function confirmAndSaveScores() {
+      const btn = document.getElementById('btn-save-score');
+      btn.disabled = true;
+
+      const nowStr = new Date().toLocaleString('pt-BR');
+      const entriesToSave = [];
+
+      players.filter(p => !p.isCpu).forEach(p => {
+        const input = document.getElementById(`input-name-p${p.id}`);
+        const playerName = (input && input.value.trim()) ? input.value.trim() : `Campeão J${p.id}`;
+        const timeUsed = p.finishTime !== null ? Math.round(p.finishTime) : selectedDuration;
+        entriesToSave.push({
+          playerName,
+          character: p.shortRole,
+          score: p.score,
+          timeSec: timeUsed,
+          dateStr: nowStr,
+          createdAt: Date.now() + p.id
+        });
+      });
+
+      for (const entry of entriesToSave) {
+        if (window.cloudRankingConnected && typeof window.cloudSaveFn === 'function') {
+          await window.cloudSaveFn(entry);
+        } else {
+          const current = loadLocalRanking();
+          current.push(entry);
+          saveLocalRanking(current);
+          window.eternalRankingList = current;
+        }
+      }
+
+      const fb = document.getElementById('save-feedback');
+      fb.textContent = '✅ Pontuação salva com sucesso no Ranking Eterno!';
+      fb.classList.remove('hidden');
+      playVictoryFanfare();
+    }
+
+    function getSortedRanking() {
+      const source = window.cloudRankingConnected ? window.eternalRankingList : loadLocalRanking();
+      return [...source].sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        return (a.timeSec || 999) - (b.timeSec || 999);
+      });
+    }
+
+    function switchRankingTab(tab) {
+      currentRankingTab = tab;
+      document.getElementById('tab-top10').className = tab === 'top10'
+        ? 'px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-game text-xs sm:text-sm cursor-pointer'
+        : 'px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-game text-xs sm:text-sm cursor-pointer';
+      document.getElementById('tab-history').className = tab === 'history'
+        ? 'px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-game text-xs sm:text-sm cursor-pointer'
+        : 'px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-game text-xs sm:text-sm cursor-pointer';
+      renderRankingTable();
+    }
+
+    function renderRankingTable() {
+      const statusEl = document.getElementById('ranking-db-status');
+      if (statusEl) {
+        statusEl.textContent = window.cloudRankingConnected
+          ? '🌐 BANCO DE DADOS GLOBAL CONECTADO (Sincronizado em tempo real)'
+          : '💾 RANKING PERSISTENTE LOCAL (Salvo permanentemente neste dispositivo)';
+      }
+
+      const sorted = getSortedRanking();
+      const podiumEl = document.getElementById('podium-container');
+      const tbody = document.getElementById('ranking-table-body');
+      if (!podiumEl || !tbody) return;
+
+      const medals = [
+        { icon: '🥇', label: '1º LUGAR – CAMPEÃO', border: 'border-yellow-400 bg-yellow-950/40' },
+        { icon: '🥈', label: '2º LUGAR – VICE-CAMPEÃO', border: 'border-slate-300 bg-slate-800/70' },
+        { icon: '🥉', label: '3º LUGAR – TERCEIRO', border: 'border-amber-600 bg-amber-950/40' }
+      ];
+
+      podiumEl.innerHTML = '';
+      for (let i = 0; i < 3; i++) {
+        const item = sorted[i];
+        const m = medals[i];
+        podiumEl.innerHTML += `
+          <div class="rounded-2xl border-2 ${m.border} p-3 text-center">
+            <div class="text-xl">${m.icon}</div>
+            <div class="text-[10px] font-black text-amber-300 uppercase">${m.label}</div>
+            <div class="font-game text-sm sm:text-base text-white truncate mt-1">${item ? item.playerName : 'Aguardando...'}</div>
+            <div class="font-lcd text-xs font-bold text-emerald-300">${item ? `${item.score} pts` : '—'}</div>
+          </div>
+        `;
+      }
+
+      const displayList = currentRankingTab === 'top10' ? sorted.slice(0, 10) : sorted;
+      if (displayList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">Nenhuma partida registrada ainda. Seja o primeiro campeão!</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = displayList.map((row, idx) => `
+        <tr class="hover:bg-slate-900/80">
+          <td class="py-2 px-3 font-bold text-amber-300">#${idx + 1}</td>
+          <td class="py-2 px-3 font-bold text-white">${row.playerName}</td>
+          <td class="py-2 px-3 text-slate-300">${row.character}</td>
+          <td class="py-2 px-3 font-mono">${row.timeSec}s</td>
+          <td class="py-2 px-3 text-[11px] text-slate-400">${row.dateStr}</td>
+          <td class="py-2 px-3 text-right font-lcd font-bold text-emerald-400">${row.score}</td>
+        </tr>
+      `).join('');
+    }
+
+    function openRankingModal() {
+      playVictoryFanfare();
+      renderRankingTable();
+      document.getElementById('modal-ranking').classList.remove('hidden');
+    }
+
+    function closeRankingModal() {
+      document.getElementById('modal-ranking').classList.add('hidden');
+    }
+
+    function openCatalogModal() {
+      const fedBody = document.getElementById('catalog-federal-body');
+      const estBody = document.getElementById('catalog-estadual-body');
+      if (fedBody) {
+        fedBody.innerHTML = FEDERAL_PRODUCTS.map(p => `
+          <tr>
+            <td class="py-1.5 font-bold text-white">${p.emoji} ${p.name}</td>
+            <td class="py-1.5 text-right font-lcd text-emerald-300">${formatCents(p.finalCents)}</td>
+          </tr>
+        `).join('');
+      }
+      if (estBody) {
+        estBody.innerHTML = ESTADUAL_PRODUCTS.map(p => `
+          <tr>
+            <td class="py-1.5 font-bold text-white">${p.emoji} ${p.name}</td>
+            <td class="py-1.5 text-right text-slate-300">${formatCents(p.baseCents)}</td>
+            <td class="py-1.5 text-right font-lcd text-amber-300">${formatCents(p.finalCents)}</td>
+          </tr>
+        `).join('');
+      }
+      document.getElementById('modal-catalog').classList.remove('hidden');
+    }
+
+    function closeCatalogModal() {
+      document.getElementById('modal-catalog').classList.add('hidden');
+    }
+
+    window.addEventListener('keydown', (e) => {
+      keysPressed[e.code] = true;
+      if (gameState === 'PLAYING') {
+        if (e.code === 'KeyQ' || e.code === 'KeyE') buyNearbyProduct(1);
+        if (e.code === 'KeyC') finishPlayerShopping(1);
+
+        if (e.code === 'KeyM' || e.code === 'Enter' || e.code === 'NumpadEnter') buyNearbyProduct(2);
+        if (e.code === 'ShiftRight' || e.code === 'ShiftLeft') finishPlayerShopping(2);
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      keysPressed[e.code] = false;
+    });
+
+    window.eternalRankingList = loadLocalRanking();
+    bindPlayerPhoto(1, playerPhotos[1].defaultSrc);
+    bindPlayerPhoto(2, playerPhotos[2].defaultSrc);
+  </script>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import { getAuth, signInAnonymously, signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import { getFirestore, collection, addDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+    async function initEternalRankingDatabase() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'missao-130-default';
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        const rankingCol = collection(db, 'artifacts', appId, 'public', 'data', 'ranking_eterno');
+        window.cloudSaveFn = async (entry) => {
+          await addDoc(rankingCol, entry);
+        };
+
+        onSnapshot(rankingCol, (snapshot) => {
+          window.cloudRankingConnected = true;
+          window.eternalRankingList = snapshot.docs.map(d => d.data());
+          if (typeof renderRankingTable === 'function') renderRankingTable();
+        });
+      } catch (err) {
+        window.cloudRankingConnected = false;
+      }
+    }
+
+    initEternalRankingDatabase();
+  </script>
+</body>
+</html>
